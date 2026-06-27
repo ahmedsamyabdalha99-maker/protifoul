@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+  <meta name="google" content="notranslate">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body { padding-top: 8rem; }
+    .admin-container { max-width: 800px; margin: 0 auto 2rem; padding: 2rem; background: var(--card-bg); border-radius: 15px; border: 1px solid var(--border); }
+    .hidden { display: none !important; }
+    .flex-between { display: flex; justify-content: space-between; align-items: center; }
+    .list-item { display: flex; justify-content: space-between; align-items: center; padding: 1rem; border-bottom: 1px solid var(--border); }
+    .list-item:last-child { border-bottom: none; }
+    .btn { background: var(--primary); color: white; border: none; padding: 0.6rem 1.2rem; border-radius: 5px; cursor: pointer; transition: 0.3s; font-family: inherit; font-weight: 600;}
+    .btn:hover { opacity: 0.9; }
+    .del-btn { background: #ef4444; color: white; border: none; padding: 0.5rem 1rem; border-radius: 5px; cursor: pointer; font-family: inherit;}
+    .edit-btn { background: #f59e0b; color: white; border: none; padding: 0.5rem 1rem; border-radius: 5px; cursor: pointer; margin-right: 0.5rem; font-family: inherit;}
+    hr { margin: 2rem 0; border: none; border-top: 1px solid var(--border); }
+    h3 { color: var(--primary); margin-bottom: 1rem; }
+    .input-group { margin-bottom: 1rem; }
+    input, textarea { width: 100%; padding: 0.8rem; border-radius: 8px; border: 1px solid var(--border); font-family: inherit; background: var(--bg-color); color: var(--text-color);}
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo"><a href="index.html" style="text-decoration: none; color: inherit;">Ahmed Analytics</a></div>
+    <nav>
+      <a href="index.html">Back to Site</a>
+    </nav>
+  </header>
+
+  <!-- Login Form -->
+  <div class="admin-container" id="loginForm">
+    <h2>Admin Login</h2>
+    <br>
+    <div class="input-group">
+      <input type="email" id="loginEmail" placeholder="Email (البريد الإلكتروني)">
+    </div>
+    <div class="input-group">
+      <input type="password" id="loginPass" placeholder="Password (كلمة المرور)">
+    </div>
+    <button class="btn" onclick="login()">Login</button>
+    <button class="btn" style="background:transparent; color:var(--text-color); border:1px solid var(--border);" onclick="showResetPassword()">Forgot Password?</button>
+  </div>
+
+  <!-- Reset Password Form -->
+  <div class="admin-container hidden" id="resetPasswordForm">
+    <h2>Reset Password / استعادة كلمة المرور</h2>
+    <p>حل اللغز لتتمكن من تغيير كلمة المرور</p>
+    <br>
+    
+    <div id="resetStep1">
+      <div class="input-group">
+        <input type="text" id="riddleInput" placeholder="أدخل اللغز للعبور...">
+      </div>
+      <button class="btn" onclick="verifyRiddle()">Verify (تحقق)</button>
+      <button class="btn" style="background:transparent; color:var(--text-color); border:1px solid var(--border);" onclick="cancelReset()">Cancel (إلغاء)</button>
+    </div>
+
+    <div id="resetStep3" class="hidden">
+      <div class="input-group">
+        <input type="password" id="newPass" placeholder="New Password (كلمة المرور الجديدة)">
+      </div>
+      <div class="input-group">
+        <input type="password" id="newPassConfirm" placeholder="Confirm Password (تأكيد كلمة المرور)">
+      </div>
+      <button class="btn" onclick="saveNewPassword()">Save Password (حفظ)</button>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <div class="hidden" id="adminDashboard">
+    <!-- Header -->
+    <div class="admin-container flex-between">
+      <h2>Admin Dashboard</h2>
+      <button class="btn" onclick="logout()">Logout</button>
+    </div>
+
+    <!-- Settings: Profile Pic -->
+    <div class="admin-container">
+      <h3>1. Profile Picture / صورة الموقع</h3>
+      <div style="display:flex; gap: 1.5rem; align-items: center; margin-bottom: 1rem;">
+        <img id="profilePicPreview" src="images/profile_pic.png" style="width: 100px; height: 100px; object-fit: cover; border-radius: 50%; border: 3px solid var(--primary);">
+        <div>
+          <input type="file" id="profilePicFile" accept="image/*" onchange="previewProfilePic(event)" style="margin-bottom: 1rem; border: none; padding: 0;">
+          <br>
+          <button class="btn" onclick="saveProfilePic()">Save Picture (حفظ الصورة)</button>
+          <button class="del-btn" onclick="removeProfilePic()">Delete (حذف)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Social Links -->
+    <div class="admin-container">
+      <h3>2. Manage Social Links / الروابط وحسابات التواصل</h3>
+      <div class="input-group">
+        <input type="text" id="linkNameEn" placeholder="Platform Name (e.g., LinkedIn)">
+      </div>
+      <div class="input-group">
+        <input type="text" id="linkNameAr" placeholder="Platform Name in Arabic (e.g., لينكد إن)">
+      </div>
+      <div class="input-group">
+        <input type="text" id="linkUrl" placeholder="URL (e.g., https://linkedin.com/...)">
+      </div>
+      <button class="btn" id="linkSubmitBtn" onclick="addOrUpdateLink()">Add Link</button>
+      <button class="btn hidden" id="linkCancelBtn" style="background: #9ca3af;" onclick="cancelEditLink()">Cancel Edit</button>
+      <hr>
+      <div id="linksList"></div>
+    </div>
+
+    <!-- Skills -->
+    <div class="admin-container">
+      <h3>3. Manage Skills / المهارات</h3>
+      <div class="input-group">
+        <input type="text" id="skillEn" placeholder="Skill Name (English)">
+      </div>
+      <div class="input-group">
+        <input type="text" id="skillAr" placeholder="Skill Name (Arabic)">
+      </div>
+      <button class="btn" onclick="addSkill()">Add Skill</button>
+      <hr>
+      <div id="skillsList"></div>
+    </div>
+
+    <!-- Projects -->
+    <div class="admin-container">
+      <h3>4. Manage Projects / المشروعات</h3>
+      <div class="input-group">
+        <input type="text" id="pTitleEn" placeholder="Project Title (English)">
+      </div>
+      <div class="input-group">
+        <input type="text" id="pTitleAr" placeholder="Project Title (Arabic)">
+      </div>
+      <div class="input-group">
+        <label style="display:block; margin-bottom: 0.5rem;">Project Image / صورة المشروع:</label>
+        <div style="display:flex; gap: 1rem; align-items:center;">
+          <input type="file" id="pImageFile" accept="image/*" onchange="previewProjectImage(event)" style="border:none; padding:0;">
+          <button class="del-btn" id="removePImageBtn" onclick="removeProjectImage()" style="display:none; padding:0.4rem 0.8rem; font-size:0.9rem;">حذف الصورة</button>
+        </div>
+        <img id="pImgPreview" src="" style="max-height: 150px; display: none; margin-top: 1rem; border-radius: 10px;">
+        <input type="hidden" id="pImageBase64">
+      </div>
+      <div class="input-group">
+        <label style="display:block; margin-bottom: 0.5rem;">Project File Link / رابط ملف المشروع (للملفات الكبيرة كـ Google Drive):</label>
+        <input type="text" id="pFileLink" placeholder="ضع رابط الملف هنا...">
+      </div>
+      <div class="input-group">
+        <textarea id="pDetailsEn" placeholder="Details/Results (English)" rows="4"></textarea>
+      </div>
+      <div class="input-group">
+        <textarea id="pDetailsAr" placeholder="Details/Results (Arabic)" rows="4"></textarea>
+      </div>
+      <button class="btn" id="projSubmitBtn" onclick="addOrUpdateProject()">Add Project</button>
+      <button class="btn hidden" id="projCancelBtn" style="background: #9ca3af;" onclick="cancelEditProject()">Cancel Edit</button>
+      <hr>
+      <div id="adminProjectsList"></div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-init.js"></script>
+
+  <script src="js/admin.js"></script>
+</body>
+</html>
